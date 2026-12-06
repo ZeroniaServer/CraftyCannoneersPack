@@ -1,7 +1,7 @@
 {
     "pack": {
-        "min_format": 97,
-        "max_format": 97,
-        "description": "v1.1.15 Made by Zeronia"
+        "min_format": 104,
+        "max_format": 104,
+        "description": "v1.1.16 Made by Zeronia"
     }
 }
