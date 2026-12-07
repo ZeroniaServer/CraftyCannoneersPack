@@ -15,7 +15,9 @@ layout(location = 1) in vec2 UV0;
 layout(location = 2) in vec4 Color;
 layout(location = 3) in ivec2 UV2;
 
+#ifndef OIT_ALPHA_ONLY
 uniform sampler2D Sampler2;
+#endif
 
 layout(location = 0) out float sphericalVertexDistance;
 layout(location = 1) out float cylindricalVertexDistance;
@@ -23,8 +25,9 @@ layout(location = 2) out vec2 texCoord0;
 layout(location = 3) out vec4 vertexColor;
 
 // CUSTOM CODE
+#ifndef OIT_ALPHA_ONLY
 layout(location = 4) out vec4 lightColor;
-layout(location = 5) out vec4 maxLightColor;
+#endif
 // END CUSTOM CODE
 
 void main() {
@@ -36,8 +39,9 @@ void main() {
 
     // CUSTOM CODE
     vertexColor = Color;
+#ifndef OIT_ALPHA_ONLY
     lightColor = sample_lightmap(Sampler2, UV2);
-    maxLightColor = sample_lightmap(Sampler2, ivec2(240.0, 240.0));
+#endif
 
     // To get rid of potion particles for blast bombs
     if (Color == vec4(0/255., 0/255., 0/255., Color.a)) {

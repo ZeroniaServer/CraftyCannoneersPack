@@ -16,23 +16,21 @@ layout(location = 1) in float cylindricalVertexDistance;
 layout(location = 2) in vec2 texCoord0;
 layout(location = 3) in vec4 vertexColor;
 
+#ifndef OIT_ALPHA_ONLY
 // CUSTOM CODE
 layout(location = 4) in vec4 lightColor;
-layout(location = 5) in vec4 maxLightColor;
 // END CUSTOM CODE
-
-#ifndef OIT_ALPHA_ONLY
 layout(location = 0) out vec4 fragColor;
 #endif
 
 vec4 calculateFinalColor(vec4 color) {
+    color = apply_fog(color, sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor);
+
     #ifdef OIT_ACCUMULATE
     color = sampleColorForAccumulation(color);
-    vec4 fogColor = vec4(FogColor.rgb * color.a, FogColor.a);
-    #else
-    vec4 fogColor = FogColor;
     #endif
-    return apply_fog(color, sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, fogColor);
+
+    return color;
 }
 
 void main() {
@@ -40,8 +38,11 @@ void main() {
 
     // CUSTOM CODE
     float alpha = textureLod(Sampler0, texCoord0, 0.0).a * 255.0;
-    bool emissive = check_alpha(alpha, 250.0);
-    color = apply_global_emissive(color, emissive ? maxLightColor : lightColor, emissive ? 255.0 : alpha);
+    #ifndef OIT_ALPHA_ONLY
+    color = apply_global_emissive(color, lightColor, alpha);
+    #else
+    if (check_alpha(alpha, 250.0)) color.a = 1;
+    #endif
     // END CUSTOM CODE
 
     if (color.a < 0.1) {
