@@ -11,6 +11,9 @@ uniform sampler2D Sampler0;
 
 layout(location = 0) in vec2 texCoord0;
 layout(location = 1) in vec4 vertexColor;
+// CUSTOM CODE
+layout(location = 2) flat in int isBossbar;
+// END CUSTOM CODE
 
 layout(location = 0) out vec4 fragColor;
 
@@ -20,10 +23,10 @@ void main() {
     float alpha = color.a * 255.0;
     if (color.a == 0.0) {
         discard;
-    } else if (check_alpha(alpha, 1.0)) {
+    } else if (isBossbar == 1 && check_alpha(alpha, 1.0)) {
         if (color.rgb == vec3(0.0)) {
             discard;
-        } else if (color.rgb != vec3(1.0)) {
+        } else {
             color.a = 1.0;
         }
     }

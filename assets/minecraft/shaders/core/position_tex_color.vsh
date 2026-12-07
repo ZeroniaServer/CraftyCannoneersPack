@@ -17,6 +17,8 @@ layout(location = 0) out vec2 texCoord0;
 layout(location = 1) out vec4 vertexColor;
 
 // CUSTOM CODE
+layout(location = 2) flat out int isBossbar;
+
 /*
  * Vertex Color utility function provided by Ts
  * Retrieves the color of a vertex by adjusting the coordinates depending on the vertex id
@@ -46,12 +48,22 @@ void main() {
 	vertexColor = Color;
 
 	// CUSTOM CODE
-	// get the color of the vertex
-	vec4 color = getVertexColor(Sampler0, gl_VertexIndex, texCoord0);
-	float alpha = color.a * 255.0;
-	// the vertex renders a bossbar, so offset it
-	if (check_alpha(alpha, 1.0) && Position.y >= 30) {
-		gl_Position = ProjMat * ModelViewMat * vec4(Position + vec3(0.0, -10.0, 0.0), 1.0);
+	isBossbar = 0;
+	
+	// ensure the element isn't fading out via vertex alpha (Color.a)
+	// ensure it's on the base HUD Z-layer
+	// ensure it's near the top of the screen
+	if (Color.a > 0.99 && abs(Position.z) < 0.01 && Position.y >= 10.0 && Position.y <= 100.0) {
+		vec4 color = getVertexColor(Sampler0, gl_VertexIndex, texCoord0);
+		float alpha = color.a * 255.0;
+
+		// offset case
+		if (check_alpha(alpha, 1.0) && Position.y >= 30.0) {
+			gl_Position = ProjMat * ModelViewMat * vec4(Position + vec3(0.0, -10.0, 0.0), 1.0);
+		}
+
+		isBossbar = 1;
 	}
+	
 	// END CUSTOM CODE
 }
